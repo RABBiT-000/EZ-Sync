@@ -1,0 +1,9 @@
+Performance notes (both widgets share ui_core.h)
+- Rendering: one persistent back buffer and one GDI+ context per window; only the invalidated rectangle is redrawn,
+  alpha-finalized and pushed (UpdateLayeredWindowIndirect with a dirty rect). Hover = repaint of one row.
+- Opacity is applied by the compositor (constant alpha), so dragging the opacity slider repaints nothing.
+- Rounded window corners come from a tiny cached corner tile instead of a full-window mask.
+- No blocking work on the UI thread: driver/network reads and changes run on one worker thread; polling that finds
+  no change causes no repaint. Config writes are coalesced (600 ms). Startup state of "Start with Windows" is a file check.
+- DNS: SetInterfaceDnsSettings in-process (Windows 10 1903+), verified by read-back, netsh only as fallback.
+- Build: -O3 -flto, no exceptions/RTTI, gc-sections, stripped, static (about 300 KB per exe).
